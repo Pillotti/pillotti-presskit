@@ -32,7 +32,7 @@
    vermelho-coral + verde-petróleo, condensada gigante, sombra dura, adesivo.
    Oposto deliberado do modelo dark/clube de blues. */
 :root{
-  --paper:#f6efdd; --paper2:#efe3c8; --ink:#17130c; --ink2:#4a4232; --card:var(--card); --dusk-glow:0;
+  --paper:#f6efdd; --paper2:#efe3c8; --ink:#17130c; --ink2:#4a4232; --card:#fff8e6; --dusk-glow:0;
   --red:#e23a1e; --teal:#0e6e5c; --sun:#f5b81e;
   --shadow:8px 8px 0 var(--ink);
 }
@@ -342,6 +342,7 @@ footer{padding:28px 0 180px;background:#070912;color:#f6efdd;
 .socials a{color:#17130c}
 .socials a.cta{color:#fff}
 .btn.ghost{color:#17130c}
+.card.new{color:#fff}
 .card.new .btn.ghost{color:#fff}
 </style>
 
@@ -896,10 +897,11 @@ footer{padding:28px 0 180px;background:#070912;color:#f6efdd;
     ['--paper', [246,239,221],[11,14,26]],    /* creme -> azul-noite */
     ['--paper2',[239,227,200],[17,21,38]]
   ];
-  var inkStops=[ /* tinta sobre o fundo: vira concentrado no pôr do sol,
-                    pra não cruzar com o fundo numa fase ilegível */
-    ['--ink',   [23,19,12],   [246,239,221]],
-    ['--ink2',  [74,66,50],   [201,194,174]]
+  var inkStops=[ /* tinta sobre o fundo: vira de uma vez no ponto ótimo do
+                    pôr do sol, sem cruzar com o fundo numa fase ilegível —
+                    contraste mínimo ~4:1 (ink) dos dois lados da virada */
+    ['--ink',   [23,19,12],   [246,239,221], 0.504],
+    ['--ink2',  [74,66,50],   [232,224,200], 0.461]
   ];
   function mix(a,b,t){return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t);}).join(',')+')';}
   var ticking=false;
@@ -909,10 +911,8 @@ footer{padding:28px 0 180px;background:#070912;color:#f6efdd;
     var p=max>0?window.scrollY/max:0;
     var t=Math.min(1,Math.max(0,(p-0.06)/0.84));       /* segura o dia no hero, noite antes do contato */
     t=t*t*(3-2*t);                                       /* smoothstep */
-    var f=Math.min(1,Math.max(0,(p-0.44)/0.035));       /* virada da tinta no pôr do sol */
-    f=f*f*(3-2*f);
     for(var i=0;i<bgStops.length;i++) root.style.setProperty(bgStops[i][0],mix(bgStops[i][1],bgStops[i][2],t));
-    for(var j=0;j<inkStops.length;j++) root.style.setProperty(inkStops[j][0],mix(inkStops[j][1],inkStops[j][2],f));
+    for(var j=0;j<inkStops.length;j++) root.style.setProperty(inkStops[j][0],mix(inkStops[j][1],inkStops[j][2],p<inkStops[j][3]?0:1));
     root.style.setProperty('--dusk-glow',(Math.sin(Math.PI*t)*0.32).toFixed(3));
   }
   function onScroll(){ if(!ticking){ticking=true;requestAnimationFrame(apply);} }
